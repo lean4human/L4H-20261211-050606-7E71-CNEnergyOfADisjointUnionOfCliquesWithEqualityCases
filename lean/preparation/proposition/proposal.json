@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "$E_{CN}(H)$ is the sum of absolute eigenvalues of $A^2-D$, and $B(n)=2(n-1)(n-2)$. Let $H=K_{s_1}\\sqcup\\cdots\\sqcup K_{s_k}$ with $k\\ge1$, $s_i\\ge1$ and $n=\\sum_i s_i$. Then $E_{CN}(H)=2\\sum_i(s_i-1)(s_i-2)\\le B(n)$, with equality exactly when $k=1$, or $k=2$ and $s_1=s_2=1$.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Source: $B(n)=E_{CN}(K_n)=2(n-1)(n-2)$. -/\nnoncomputable def Bcomp (n : ℝ) : ℝ := 2 * (n - 1) * (n - 2)\n\n/-- Disjoint union $K_{s_0}\\sqcup\\cdots\\sqcup K_{s_{k-1}}$: vertices $(i,a)$ with $a<s_i$;\ndistinct vertices are adjacent iff they lie in the same component. -/\ndef cliqueUnion {k : ℕ} (s : Fin k → ℕ) : SimpleGraph (Σ i : Fin k, Fin (s i)) where\n  Adj p q := p.1 = q.1 ∧ p ≠ q\n  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨fun _ h => h.2 rfl⟩\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k : ℕ), 1 ≤ k → ∀ s : Fin k → ℕ, (∀ i, 1 ≤ s i) →\n    cnEnergy (cliqueUnion s) = 2 * ∑ i, ((s i : ℝ) - 1) * ((s i : ℝ) - 2) ∧\n    2 * ∑ i, ((s i : ℝ) - 1) * ((s i : ℝ) - 2) ≤ Bcomp ((∑ i, s i : ℕ) : ℝ) ∧\n    (2 * ∑ i, ((s i : ℝ) - 1) * ((s i : ℝ) - 2) = Bcomp ((∑ i, s i : ℕ) : ℝ) ↔\n      k = 1 ∨ (k = 2 ∧ ∀ i, s i = 1))\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-9f03c241a8f742a164d68260a0ed1f7ee4f3e4c8",
+  "reading": {
+    "en": {
+      "contribution": "Energy is additive over components, and the CN energy of a clique is twice the product of one less than its size and two less than its size. For this quantity as a function of the clique size, the value at the sum of two sizes exceeds the sum of the values at the two sizes by four times one less than the product of the two sizes, which is nonnegative; this allows merging cliques and gives the inequality, and tracking when the product of the two sizes equals one gives the equality cases.",
+      "credit": "Proved by Ma and Zhang, answering Conjecture 3 of Nath, Fasfous, Das and Shang. The non-strict inequality was previously proved by Tak, Dutta and Nath (Theorem 5.4); the strict form stated there is corrected here.",
+      "motivation": "Nath, Fasfous, Das and Shang (Symmetry 13 (2021), 1651) conjectured that disjoint unions of cliques are never CN-hyperenergetic; this gives the exact energy and the precise equality cases.",
+      "statement": "$E_{CN}(H)$ is the sum of absolute eigenvalues of $A^2-D$, and $B(n)=2(n-1)(n-2)$. Let $H=K_{s_1}\\sqcup\\cdots\\sqcup K_{s_k}$ with $k\\ge1$, $s_i\\ge1$ and $n=\\sum_i s_i$. Then $E_{CN}(H)=2\\sum_i(s_i-1)(s_i-2)\\le B(n)$, with equality exactly when $k=1$, or $k=2$ and $s_1=s_2=1$.",
+      "title": "CN energy of a disjoint union of cliques, with equality cases"
+    },
+    "zh": {
+      "contribution": "能量对连通分支可加，且一个团的 CN 能量等于其大小减一与大小减二之积的两倍。把这个量看作团大小的函数，则在两个大小之和处的取值比两处取值之和多出两个大小之积减一的四倍，而这个差非负，据此合并团得到不等式；考察两个大小之积等于一的情形得到等号条件。",
+      "credit": "由 Ma 与 Zhang 证明，回答了 Nath、Fasfous、Das 与 Shang 的猜想3。非严格不等式此前由 Tak、Dutta 与 Nath 证明（Theorem 5.4）；那里所述的严格形式在此被更正。",
+      "motivation": "Nath、Fasfous、Das 与 Shang（Symmetry 13 (2021), 1651）猜想团的不交并永不是 CN-超能量图；本结果给出精确能量及确切的等号情形。",
+      "statement": "$E_{CN}(H)$ 为 $A^2-D$ 的特征值绝对值之和，$B(n)=2(n-1)(n-2)$。设 $H=K_{s_1}\\sqcup\\cdots\\sqcup K_{s_k}$，$k\\ge1$，$s_i\\ge1$，$n=\\sum_i s_i$。则 $E_{CN}(H)=2\\sum_i(s_i-1)(s_i-2)\\le B(n)$，等号成立当且仅当 $k=1$，或 $k=2$ 且 $s_1=s_2=1$。",
+      "title": "团的不交并的 CN 能量及等号情形"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-050606-7E71-CNEnergyOfADisjointUnionOfCliquesWithEqualityCases",
+  "review_scope": {
+    "boundary_cases": "k=1 single clique K_s equality for every s≥1; k=2 with two isolated vertices equality (both 0); k≥3 or larger parts strict.",
+    "correspondence": {
+      "conclusion": "E_CN(H)=2Σ(s_i-1)(s_i-2); this is ≤ B(Σ s_i); and equality with B(n) holds iff k=1 or (k=2 and s_1=s_2=1).",
+      "correspondence": "cliqueUnion on the sigma type (i,a), a<s_i, with adjacency iff same component and distinct, is the disjoint union of cliques. The Lean states the energy formula, the ≤ B(n) bound and the iff-equality characterization 'k=1 or (k=2 and all s_i=1)', all with real casts so there is no truncated subtraction. This matches Proposition cliques.",
+      "definitions": "cliqueUnion s: graph on vertices (i,a), a<s_i, with (i,a)~(j,b) iff i=j and a≠b. E_CN as in the paper; B(n)=2(n-1)(n-2).",
+      "hypotheses": "k≥1, every s_i≥1.",
+      "reviewer": "site-review-CcxQ20vo6NNGnc52sBFj7JThdl2dgsMp4sqhIgg5Wp0",
+      "scope": "Original curated target direct-00e7274c50970e3196bfab7e / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "$E_{CN}(H)$ is the sum of absolute eigenvalues of $A^2-D$, and $B(n)=2(n-1)(n-2)$. Let $H=K_{s_1}\\sqcup\\cdots\\sqcup K_{s_k}$ with $k\\ge1$, $s_i\\ge1$ and $n=\\sum_i s_i$. Then $E_{CN}(H)=2\\sum_i(s_i-1)(s_i-2)\\le B(n)$, with equality exactly when $k=1$, or $k=2$ and $s_1=s_2=1$."
+    },
+    "dependencies": "Energy additivity over components, E_CN(K_s)=2(s-1)(s-2), f(a+b)-f(a)-f(b)=4(ab-1).",
+    "domains": "k ≥ 1 natural; s_i ≥ 1 natural for i in Fin k; n=Σ s_i.",
+    "nonvacuity": "K_3: E_CN=4=B(3). Two cliques K_2⊔K_2: energy 0 < B(4)=12.",
+    "preparer": "site-publication-9f03c241a8f742a164d68260a0ed1f7ee4f3e4c8",
+    "reviewer": "site-review-CcxQ20vo6NNGnc52sBFj7JThdl2dgsMp4sqhIgg5Wp0",
+    "source_sha256": "ad38f4995bd478eaa3988943b5caadb5fb073af102e685437ae876958d81343d",
+    "target_digest": "f2bc55a785d10ad1ac31d1b416e68f45d4289b67c2566803a8eaeaa396fa23f4"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 567–572",
+    "path": "README.md",
+    "prior_credit": "Proved by Ma and Zhang, answering Conjecture 3 of Nath, Fasfous, Das and Shang. The non-strict inequality was previously proved by Tak, Dutta and Nath (Theorem 5.4); the strict form stated there is corrected here.",
+    "revision": "9f03c241a8f742a164d68260a0ed1f7ee4f3e4c8",
+    "sha256": "ad38f4995bd478eaa3988943b5caadb5fb073af102e685437ae876958d81343d"
+  },
+  "source_digest": "ad38f4995bd478eaa3988943b5caadb5fb073af102e685437ae876958d81343d",
+  "sources": {
+    "README.md": {
+      "sha256": "ad38f4995bd478eaa3988943b5caadb5fb073af102e685437ae876958d81343d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Source: $B(n)=E_{CN}(K_n)=2(n-1)(n-2)$. -/\nnoncomputable def Bcomp (n : ℝ) : ℝ := 2 * (n - 1) * (n - 2)\n\n/-- Disjoint union $K_{s_0}\\sqcup\\cdots\\sqcup K_{s_{k-1}}$: vertices $(i,a)$ with $a<s_i$;\ndistinct vertices are adjacent iff they lie in the same component. -/\ndef cliqueUnion {k : ℕ} (s : Fin k → ℕ) : SimpleGraph (Σ i : Fin k, Fin (s i)) where\n  Adj p q := p.1 = q.1 ∧ p ≠ q\n  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨fun _ h => h.2 rfl⟩\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k : ℕ), 1 ≤ k → ∀ s : Fin k → ℕ, (∀ i, 1 ≤ s i) →\n    cnEnergy (cliqueUnion s) = 2 * ∑ i, ((s i : ℝ) - 1) * ((s i : ℝ) - 2) ∧\n    2 * ∑ i, ((s i : ℝ) - 1) * ((s i : ℝ) - 2) ≤ Bcomp ((∑ i, s i : ℕ) : ℝ) ∧\n    (2 * ∑ i, ((s i : ℝ) - 1) * ((s i : ℝ) - 2) = Bcomp ((∑ i, s i : ℕ) : ℝ) ↔\n      k = 1 ∨ (k = 2 ∧ ∀ i, s i = 1))\n",
+    "state": "preparing",
+    "target_digest": "f2bc55a785d10ad1ac31d1b416e68f45d4289b67c2566803a8eaeaa396fa23f4"
+  },
+  "target_id": "proposition"
+}
